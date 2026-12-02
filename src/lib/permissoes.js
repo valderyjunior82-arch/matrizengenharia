@@ -14,6 +14,10 @@ export const mexeDinheiro = (p) => tem(p, 'Engenheiro', 'Financeiro')
 // Canteiro: lançar diário e foto, pedir material, marcar frente pronta. O Cliente só olha.
 export const lancaNoCanteiro = (p) => tem(p, 'Engenheiro', 'Mestre')
 
+// Administrador do app = Engenheiro ativo (quadro, pessoas.liberar): abre o Painel de admin.
+// A trava de verdade está na função admin-usuarios, que confere o perfil no banco a cada pedido.
+export const abrePainelAdmin = (p) => ehEngenheiro(p)
+
 // Conta liberada (qualquer perfil menos Aguardando): entra no app do seu perfil.
 export const temAcesso = (p) => tem(p, 'Engenheiro', 'Mestre', 'Financeiro', 'Contador', 'Cliente')
 

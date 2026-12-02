@@ -1,0 +1,571 @@
+{
+  "atualizado": "2026-12-01",
+  "decidido_por": "Valdery (engenheiro)",
+  "perfis": [
+    "Engenheiro",
+    "Financeiro",
+    "Contador",
+    "Mestre",
+    "Cliente"
+  ],
+  "valores": [
+    "pode",
+    "só os dele",
+    "só da equipe dele",
+    "só ver",
+    "·",
+    "ninguém"
+  ],
+  "acoes": {
+    "obra.ver": {
+      "assunto": "Obra",
+      "acao": "Ver nome e situação",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "só ver",
+      "Contador": "só ver",
+      "Mestre": "só ver",
+      "Cliente": "só ver"
+    },
+    "obra.ver_endereco_cliente": {
+      "assunto": "Obra",
+      "acao": "Ver endereço e nome do cliente",
+      "condicao": "O Cliente vê só a obra dele",
+      "Engenheiro": "pode",
+      "Financeiro": "só ver",
+      "Contador": "só ver",
+      "Mestre": "só ver",
+      "Cliente": "só ver"
+    },
+    "obra.criar": {
+      "assunto": "Obra",
+      "acao": "Criar",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "obra.editar": {
+      "assunto": "Obra",
+      "acao": "Editar",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "obra.apagar": {
+      "assunto": "Obra",
+      "acao": "Apagar",
+      "condicao": "Só a obra sem nada lançado",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "obra.parar_concluir": {
+      "assunto": "Obra",
+      "acao": "Parar ou concluir",
+      "condicao": "A concluída sai do seletor e continua no Caixa geral",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "pessoas.ver_lista": {
+      "assunto": "Pessoas",
+      "acao": "Ver a lista de pessoas, com o email",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "pessoas.ver_nome_autor": {
+      "assunto": "Pessoas",
+      "acao": "Ver o nome de quem lançou",
+      "condicao": "No diário e nas fotos",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "pode"
+    },
+    "pessoas.liberar": {
+      "assunto": "Pessoas",
+      "acao": "Criar conta, redefinir senha, mudar perfil e obras, bloquear",
+      "condicao": "Só pelo Painel de admin; ninguém muda o próprio acesso; o último Engenheiro ativo não sai",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "pessoas.editar_proprio_nome": {
+      "assunto": "Pessoas",
+      "acao": "Editar o próprio nome",
+      "condicao": "",
+      "Engenheiro": "só os dele",
+      "Financeiro": "só os dele",
+      "Contador": "só os dele",
+      "Mestre": "só os dele",
+      "Cliente": "só os dele"
+    },
+    "pessoas.apagar": {
+      "assunto": "Pessoas",
+      "acao": "Excluir conta",
+      "condicao": "Só conta sem nada lançado (cadastro feito errado); quem saiu da equipe se bloqueia",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "frentes.ver": {
+      "assunto": "Frentes",
+      "acao": "Ver",
+      "condicao": "Contador: só o nome do serviço, dentro da nota",
+      "Engenheiro": "pode",
+      "Financeiro": "só ver",
+      "Contador": "·",
+      "Mestre": "só ver",
+      "Cliente": "só ver"
+    },
+    "frentes.ver_responsavel": {
+      "assunto": "Frentes",
+      "acao": "Ver o responsável (empreiteiro)",
+      "condicao": "O Cliente não vê desde a migration 17",
+      "Engenheiro": "pode",
+      "Financeiro": "só ver",
+      "Contador": "·",
+      "Mestre": "só ver",
+      "Cliente": "·"
+    },
+    "frentes.ver_comentario_devolucao": {
+      "assunto": "Frentes",
+      "acao": "Ver o comentário de devolução",
+      "condicao": "Só quem lança no canteiro",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "só ver",
+      "Cliente": "·"
+    },
+    "frentes.criar": {
+      "assunto": "Frentes",
+      "acao": "Criar",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "frentes.editar": {
+      "assunto": "Frentes",
+      "acao": "Editar",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "frentes.apagar": {
+      "assunto": "Frentes",
+      "acao": "Apagar",
+      "condicao": "Só sem nada ligado",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "frentes.marcar_pronta": {
+      "assunto": "Frentes",
+      "acao": "Marcar pronta",
+      "condicao": "Vai para aprovação",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "·"
+    },
+    "frentes.aprovar_devolver": {
+      "assunto": "Frentes",
+      "acao": "Aprovar ou devolver",
+      "condicao": "Devolver pede comentário",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "frentes.avanco_automatico": {
+      "assunto": "Frentes",
+      "acao": "% e último avanço",
+      "condicao": "O diário atualiza sozinho",
+      "Engenheiro": "ninguém",
+      "Financeiro": "ninguém",
+      "Contador": "ninguém",
+      "Mestre": "ninguém",
+      "Cliente": "ninguém"
+    },
+    "diario.ver": {
+      "assunto": "Diário",
+      "acao": "Ver Avanço e Equipe",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "só ver"
+    },
+    "diario.ver_ocorrencia": {
+      "assunto": "Diário",
+      "acao": "Ver Ocorrência",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "·"
+    },
+    "diario.criar": {
+      "assunto": "Diário",
+      "acao": "Criar",
+      "condicao": "Mestre só com a data de hoje",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "·"
+    },
+    "diario.editar": {
+      "assunto": "Diário",
+      "acao": "Editar",
+      "condicao": "Mestre só no mesmo dia",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "só os dele",
+      "Cliente": "·"
+    },
+    "diario.apagar": {
+      "assunto": "Diário",
+      "acao": "Apagar",
+      "condicao": "Mestre só no mesmo dia",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "só os dele",
+      "Cliente": "·"
+    },
+    "fotos.ver": {
+      "assunto": "Fotos",
+      "acao": "Ver",
+      "condicao": "Cliente sem as fotos de Ocorrência",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "só ver"
+    },
+    "fotos.criar": {
+      "assunto": "Fotos",
+      "acao": "Criar",
+      "condicao": "Mestre só no dia de hoje",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "·"
+    },
+    "fotos.apagar": {
+      "assunto": "Fotos",
+      "acao": "Apagar",
+      "condicao": "Mestre só no mesmo dia",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "só os dele",
+      "Cliente": "·"
+    },
+    "materiais.ver": {
+      "assunto": "Materiais",
+      "acao": "Ver, com o fornecedor",
+      "condicao": "Financeiro: só para ligar a nota",
+      "Engenheiro": "pode",
+      "Financeiro": "só ver",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "·"
+    },
+    "materiais.pedir": {
+      "assunto": "Materiais",
+      "acao": "Pedir",
+      "condicao": "Nasce “Aguardando aprovação”",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "·"
+    },
+    "materiais.criar_compra": {
+      "assunto": "Materiais",
+      "acao": "Criar já como compra",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "materiais.aprovar": {
+      "assunto": "Materiais",
+      "acao": "Aprovar pedido",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "materiais.recusar": {
+      "assunto": "Materiais",
+      "acao": "Recusar pedido",
+      "condicao": "Apaga o pedido",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "materiais.cancelar_proprio_pedido": {
+      "assunto": "Materiais",
+      "acao": "Cancelar o próprio pedido",
+      "condicao": "Pergunta G",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "materiais.editar": {
+      "assunto": "Materiais",
+      "acao": "Editar",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "materiais.apagar": {
+      "assunto": "Materiais",
+      "acao": "Apagar",
+      "condicao": "Só sem nota ligada",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "materiais.marcar_entregue": {
+      "assunto": "Materiais",
+      "acao": "Marcar entregue",
+      "condicao": "Só depois de aprovado",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "pode",
+      "Cliente": "·"
+    },
+    "notas.ver": {
+      "assunto": "Notas e parcelas",
+      "acao": "Ver, com o valor",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "só ver",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "notas.criar": {
+      "assunto": "Notas e parcelas",
+      "acao": "Criar, com a foto da nota",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "notas.editar": {
+      "assunto": "Notas e parcelas",
+      "acao": "Editar",
+      "condicao": "Pergunta B",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "notas.apagar": {
+      "assunto": "Notas e parcelas",
+      "acao": "Apagar",
+      "condicao": "Pergunta B",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "notas.aporte_socio": {
+      "assunto": "Notas e parcelas",
+      "acao": "Lançar Aporte de sócio",
+      "condicao": "Só na Empresa (sem obra)",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "notas.importar_planilha": {
+      "assunto": "Notas e parcelas",
+      "acao": "Importar a planilha",
+      "condicao": "Só pelo script, nunca pelo app",
+      "Engenheiro": "ninguém",
+      "Financeiro": "ninguém",
+      "Contador": "ninguém",
+      "Mestre": "ninguém",
+      "Cliente": "ninguém"
+    },
+    "contrato.ver": {
+      "assunto": "Contrato do empreiteiro",
+      "acao": "Ver, com o valor",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "só ver",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "contrato.criar": {
+      "assunto": "Contrato do empreiteiro",
+      "acao": "Criar",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "contrato.editar": {
+      "assunto": "Contrato do empreiteiro",
+      "acao": "Editar",
+      "condicao": "Nunca abaixo do já pago",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "contrato.apagar": {
+      "assunto": "Contrato do empreiteiro",
+      "acao": "Apagar",
+      "condicao": "Só sem nota ligada",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "bancos.ver": {
+      "assunto": "Bancos",
+      "acao": "Ver o saldo",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "só ver",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "bancos.mexer": {
+      "assunto": "Bancos",
+      "acao": "Criar, editar, apagar saldo inicial e transferência",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "fornecedores.ver": {
+      "assunto": "Fornecedores (Cadastros)",
+      "acao": "Ver",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "só ver",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "fornecedores.mexer": {
+      "assunto": "Fornecedores (Cadastros)",
+      "acao": "Criar, editar, apagar",
+      "condicao": "A nota antiga guarda o nome",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "caixa.ver": {
+      "assunto": "Caixa geral",
+      "acao": "Ver todas as obras juntas",
+      "condicao": "É comparativo entre obras",
+      "Engenheiro": "pode",
+      "Financeiro": "pode",
+      "Contador": "só ver",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "hoje.ver": {
+      "assunto": "Painel Hoje",
+      "acao": "Ver",
+      "condicao": "",
+      "Engenheiro": "pode",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "historico.ver": {
+      "assunto": "Histórico de mudanças",
+      "acao": "Ver",
+      "condicao": "Não existe hoje (pergunta F)",
+      "Engenheiro": "·",
+      "Financeiro": "·",
+      "Contador": "·",
+      "Mestre": "·",
+      "Cliente": "·"
+    },
+    "historico.mexer": {
+      "assunto": "Histórico de mudanças",
+      "acao": "Criar, editar, apagar",
+      "condicao": "Só o banco escreve",
+      "Engenheiro": "ninguém",
+      "Financeiro": "ninguém",
+      "Contador": "ninguém",
+      "Mestre": "ninguém",
+      "Cliente": "ninguém"
+    }
+  }
+}

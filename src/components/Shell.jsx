@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useObra } from '../lib/ObraContext.jsx'
+import { useSessao } from '../lib/SessaoContext.jsx'
+import { abrePainelAdmin } from '../lib/permissoes.js'
 import { dataCurta, iniciais } from '../lib/formato.js'
 import { Folha, Icon, MarcaM } from './index.jsx'
 
@@ -60,10 +62,44 @@ function SeletorObra({ onTrocar }) {
   )
 }
 
+// O ícone redondo com a inicial (topo) e o menu da conta: nome, perfil, Meu perfil,
+// Painel de admin (só administrador) e Sair. O botão da lateral abre o mesmo menu.
+function MenuConta({ profile, irPara, onFechar }) {
+  const { sair } = useSessao()
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') onFechar() }
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [onFechar])
+  const ir = (tela) => { onFechar(); irPara(tela) }
+  return (
+    <>
+      <div className="conta-fundo" onClick={onFechar} />
+      <div className="conta-menu" role="menu" aria-label="Sua conta">
+        <div className="conta-quem"><b>{profile.nome}</b><span>{profile.role}</span></div>
+        <button role="menuitem" onClick={() => ir('perfil')}><Icon nome="perfil" tamanho={20} />Meu perfil</button>
+        {abrePainelAdmin(profile) && (
+          <button role="menuitem" onClick={() => ir('admin')}><Icon nome="pessoas" tamanho={20} />Painel de admin</button>
+        )}
+        <button role="menuitem" onClick={() => { onFechar(); sair() }}><Icon nome="sair" tamanho={20} />Sair</button>
+      </div>
+    </>
+  )
+}
+
 // itensBarra: até 5 (o resto vai em "Mais"). itensLado: { principal: [], gestao: [] }.
 export function Shell({ profile, itensBarra, itensLado, ativo, irPara, onTrocarObra, fab, children }) {
   const { obraId } = useObra()
   const [abasEl, setAbasEl] = useState(null)
+  const [menuConta, setMenuConta] = useState(false)
+  // Reconfere a conta a cada minuto e ao voltar para o app: bloqueado pelo Painel de admin
+  // cai para a tela de entrada; perfil trocado já abre o app do perfil novo, sem F5.
+  const { conferirConta } = useSessao()
+  useEffect(() => {
+    const t = setInterval(conferirConta, 60000)
+    window.addEventListener('focus', conferirConta)
+    return () => { clearInterval(t); window.removeEventListener('focus', conferirConta) }
+  }, [conferirConta])
   // Ao rolar, o topo encolhe (no celular): o nome da obra fica, a linha do cliente sai.
   // Entra acima de 64px e só volta abaixo de 8px, para não ficar piscando no limite.
   const [compacto, setCompacto] = useState(false)
@@ -73,7 +109,8 @@ export function Shell({ profile, itensBarra, itensLado, ativo, irPara, onTrocarO
     return () => window.removeEventListener('scroll', aoRolar)
   }, [])
   // Na barra do celular, telas que não estão nela (Financeiro, Obras…) acendem "Mais".
-  const ativoBarra = itensBarra.some((i) => i.id === ativo) || !itensBarra.some((i) => i.id === 'mais') ? ativo : 'mais'
+  // O Painel de admin abre pelo ícone da conta, não pelo Mais: não acende nada na barra.
+  const ativoBarra = ativo === 'admin' || itensBarra.some((i) => i.id === ativo) || !itensBarra.some((i) => i.id === 'mais') ? ativo : 'mais'
 
   const botaoLado = (i) => (
     <button key={i.id} className={`snav ${ativo === i.id ? 'on' : ''}`} onClick={() => irPara(i.id)}>
@@ -90,7 +127,7 @@ export function Shell({ profile, itensBarra, itensLado, ativo, irPara, onTrocarO
         {itensLado.gestao.map(botaoLado)}
         {fab && <button className="btn pri" onClick={fab.onClick}><Icon nome="camera" tamanho={20} />{fab.rotulo}</button>}
         <div className="grow" />
-        <button className="me" onClick={() => irPara('perfil')} style={{ textAlign: 'left', color: 'inherit' }}>
+        <button className="me" onClick={() => setMenuConta(true)} style={{ textAlign: 'left', color: 'inherit' }} aria-haspopup="menu">
           <div className="av">{iniciais(profile.nome)}</div>
           <div>{profile.nome}<small>{profile.role}</small></div>
         </button>
@@ -98,7 +135,12 @@ export function Shell({ profile, itensBarra, itensLado, ativo, irPara, onTrocarO
 
       <div className={`main ${fab ? '' : 'sem-fab'}`}>
         <header className={`top ${compacto ? 'compacta' : ''}`}>
-          <div className="top-in"><SeletorObra onTrocar={onTrocarObra} /></div>
+          <div className="top-in">
+            <SeletorObra onTrocar={onTrocarObra} />
+            <button className="conta" onClick={() => setMenuConta(true)} aria-haspopup="menu" aria-label={`Sua conta: ${profile.nome}`}>
+              {iniciais(profile.nome).slice(0, 1)}
+            </button>
+          </div>
           <div className="tabs" ref={setAbasEl} />
         </header>
         <AbasCtx.Provider value={abasEl}>
@@ -115,6 +157,7 @@ export function Shell({ profile, itensBarra, itensLado, ativo, irPara, onTrocarO
           </button>
         ))}
       </nav>
+      {menuConta && <MenuConta profile={profile} irPara={irPara} onFechar={() => setMenuConta(false)} />}
       {fab && (
         <button className="fab" onClick={fab.onClick}><Icon nome="mais_um" tamanho={22} />{fab.rotulo}</button>
       )}

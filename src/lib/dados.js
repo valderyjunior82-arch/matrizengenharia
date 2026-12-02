@@ -16,11 +16,11 @@ import * as real from './dadosBanco.js'
 const d = USAR_MOCK ? mock : real
 
 export const {
-  definirObraAtual, contasDeExemplo, obterPerfil, retomarSessao, sairDaConta, entrar, criarConta,
+  definirObraAtual, contasDeExemplo, obterPerfil, retomarSessao, sairDaConta, entrar,
   listarObras, salvarObra, excluirObra, adicionarNaObra, removerDaObra,
   listarFrentes, listarNomesDasFrentes, obterFrente, salvarFrente, excluirFrente, aprovarFrente, devolverFrente, marcarFrentePronta,
   listarRegistros, listarFotos, salvarRegistro, excluirRegistro, listarMateriais, salvarMaterial, excluirMaterial, mudarSituacaoMaterial,
   listarContratos, listarLancamentos, salvarContrato, excluirContrato, marcarParcelaRecebida,
   obterLancamento, salvarLancamento, salvarParcela, excluirLancamento, linkComprovante, listarFornecedores, salvarFornecedor, excluirFornecedor,
-  listarCaixaGeral, salvarMovimentoBanco, excluirMovimentoBanco, listarPessoas, salvarAcesso, definirAtivo, salvarMeuNome,
+  listarCaixaGeral, salvarMovimentoBanco, excluirMovimentoBanco, listarPessoas, criarPessoa, redefinirSenha, salvarAcesso, definirAtivo, excluirPessoa, salvarMeuNome,
 } = d

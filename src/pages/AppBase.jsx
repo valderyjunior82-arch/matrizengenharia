@@ -2,6 +2,7 @@
 // Cada perfil (AppEngenheiro, AppMestre, AppFinanceiro, AppCliente) só diz quais telas e quais menus tem.
 import { useState } from 'react'
 import { useObra } from '../lib/ObraContext.jsx'
+import { abrePainelAdmin } from '../lib/permissoes.js'
 import { Carregando, ErroCarga, Vazio } from '../components/index.jsx'
 import { Shell } from '../components/Shell.jsx'
 
@@ -11,13 +12,13 @@ const AO_TROCAR_OBRA = { frente: 'frentes', dia: 'diario', lancarDiario: 'diario
 // Qual item do menu fica aceso em cada tela.
 const MENU_DA_TELA = { frente: 'frentes', dia: 'diario', lancarDiario: 'diario', lancarNota: 'financeiro' }
 // Telas que funcionam mesmo sem nenhuma obra cadastrada.
-const SEM_OBRA = ['caixa', 'obras', 'pessoas', 'perfil', 'mais']
+const SEM_OBRA = ['caixa', 'obras', 'admin', 'perfil', 'mais']
 
 // Para onde o "voltar" leva quando não há de onde voltar (ex.: app aberto direto no detalhe).
 const VOLTA_PADRAO = { frente: 'frentes', dia: 'diario', lancarDiario: 'diario', lancarNota: 'financeiro' }
 const NOME_TELA = {
   hoje: 'Hoje', frentes: 'Frentes', frente: 'Frente', diario: 'Diário', dia: 'Dia do diário',
-  materiais: 'Materiais', financeiro: 'Financeiro', caixa: 'Caixa geral', obras: 'Obras',
+  materiais: 'Materiais', financeiro: 'Financeiro', caixa: 'Caixa geral', obras: 'Obras', admin: 'Painel de admin',
 }
 // Telas de formulário: o botão flutuante sai da frente.
 const SEM_FAB = ['lancarNota', 'lancarDiario']
@@ -62,7 +63,8 @@ export default function AppBase({ profile, config }) {
       </div>
     )
   } else {
-    const Tela = config.telas[rota.tela]
+    // O Painel de admin só abre para administrador; quem chegar lá sem ser cai no Início.
+    const Tela = config.telas[rota.tela === 'admin' && !abrePainelAdmin(profile) ? config.inicial : rota.tela]
     // temTela: a tela pergunta se um link leva a algum lugar neste perfil (ex.: o Contador não tem Lançar nota).
     corpo = <Tela goto={goto} temTela={(t) => !!config.telas[t]} voltar={voltar} params={rota.params} profile={profile} />
   }

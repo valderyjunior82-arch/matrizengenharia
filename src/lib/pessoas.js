@@ -1,6 +1,8 @@
 // Regras de conta e de acesso. Sem React e sem banco: o teste alcança.
 // (A garantia de verdade será a RLS do banco; isto decide o que a tela oferece.)
 import { ehEngenheiro } from './permissoes.js'
+import { FUSO_HORAS, somarDias } from './datas.js'
+import { dataCurta } from './formato.js'
 import { PAPEIS_COM_OBRA, PAPEIS_DE_ACESSO } from './vocabulario.js'
 
 export const normalizarEmail = (email) => String(email ?? '').trim().toLowerCase()
@@ -8,8 +10,8 @@ export const normalizarEmail = (email) => String(email ?? '').trim().toLowerCase
 export const emailEmUso = (profiles, email) =>
   profiles.some((p) => normalizarEmail(p.email) === normalizarEmail(email))
 
-// A primeira conta do sistema já nasce Engenheiro; sem isso ninguém libera ninguém.
-export const papelDaNovaConta = (profiles) => (profiles.length ? 'Aguardando' : 'Engenheiro')
+// Bloqueado no Painel de admin tenta entrar (ou a sessão lembrada volta): esta frase.
+export const MSG_CONTA_BLOQUEADA = 'Esta conta está bloqueada. Fale com o administrador.'
 
 // Só o Engenheiro mexe no acesso dos outros, e ninguém mexe no próprio.
 export const podeGerenciar = (quem, alvo) => ehEngenheiro(quem) && !!alvo && quem.id !== alvo.id
@@ -27,7 +29,10 @@ export const DESCRICAO_DO_PAPEL = {
 }
 
 // Na lista de Pessoas: em que obras a pessoa entra.
-export const obrasDaPessoa = (p) => (precisaDeObra(p.role) ? p.obras.join(' · ') || 'nenhuma obra' : 'todas as obras')
+export const obrasDaPessoa = (p) => {
+  if (p.role === 'Aguardando') return 'nenhuma obra'
+  return precisaDeObra(p.role) ? p.obras.join(' · ') || 'nenhuma obra' : 'todas as obras'
+}
 
 // Liberar ou editar alguém: a mensagem do que está errado, ou null.
 export function erroDeAcesso(role, obraIds) {
@@ -47,3 +52,37 @@ export function obrasDoAcesso(atuais, role, marcadas, abertas) {
   const fora = atuais.filter((id) => !abertas.includes(id))
   return { erro: erroDeAcesso(role, escolhidas), obraIds: [...fora, ...escolhidas] }
 }
+
+// ---------- Painel de admin ----------
+// Situação na lista: Pendente (cadastrou antes do painel e ainda não foi liberado),
+// Bloqueado (não entra e não lê nada) ou Ativo.
+export function situacaoDaPessoa(p) {
+  if (!p.ativo) return { texto: 'Bloqueado', nivel: 'critico' }
+  if (p.role === 'Aguardando') return { texto: 'Pendente', nivel: 'atencao' }
+  return { texto: 'Ativo', nivel: 'neutro' }
+}
+
+// Último acesso no fuso do engenheiro (UTC−4): "hoje", "ontem", "23/11" ou "nunca entrou".
+export function ultimoAcessoTexto(iso, hoje) {
+  if (!iso) return 'nunca entrou'
+  const dia = new Date(Date.parse(iso) + FUSO_HORAS * 3600e3).toISOString().slice(0, 10)
+  if (dia === hoje) return 'hoje'
+  if (dia === somarDias(hoje, -1)) return 'ontem'
+  return dataCurta(dia)
+}
+
+// Excluir pede o nome digitado: sem diferença de maiúscula nem de espaço sobrando.
+const nomeLimpo = (s) => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+export const confirmaExclusao = (digitado, nome) => !!nomeLimpo(nome) && nomeLimpo(digitado) === nomeLimpo(nome)
+
+// Quantos registros a pessoa lançou (a mesma lista que a função admin-usuarios confere no banco).
+export function lancamentosDaPessoa(id, { registros = [], fotos = [], lancamentos = [], movimentos = [], frentes = [] }) {
+  return [registros, fotos, lancamentos, movimentos].reduce((n, t) => n + t.filter((x) => x.autor_id === id).length, 0)
+    + frentes.filter((f) => f.marcada_pronta_por === id).length
+}
+
+// A função admin-usuarios tem cópia destas duas frases e da lista de lancamentosDaPessoa (tests/admin-usuarios.mjs confere).
+export const MSG_EMAIL_EM_USO = 'Já existe uma conta com este email. Se a criação caiu no meio, abra a pessoa na lista e use Redefinir senha.'
+
+export const msgTemLancamentos = (nome, total) =>
+  `${nome} tem ${total} ${total === 1 ? 'registro lançado' : 'registros lançados'} no app. Para não perder o histórico, bloqueie em vez de excluir.`

@@ -6,8 +6,10 @@
 // ============================================================
 import { hoje } from './config.js'
 import { daObra, obrasDoSeletor, obrasVisiveis } from './escopo.js'
-import { emailEmUso, normalizarEmail, obrasDoAcesso, papelDaNovaConta, podeGerenciar } from './pessoas.js'
-import { CAMPOS_CONTRATO, CAMPOS_CRIAR_CONTA, CAMPOS_FRENTE, CAMPOS_OBRA, paraDinheiro, validar } from './formularios.js'
+import {
+  confirmaExclusao, emailEmUso, erroDeAcesso, lancamentosDaPessoa, MSG_CONTA_BLOQUEADA, MSG_EMAIL_EM_USO, msgTemLancamentos, normalizarEmail, obrasDoAcesso, podeGerenciar,
+} from './pessoas.js'
+import { CAMPOS_CONTRATO, CAMPOS_FRENTE, CAMPOS_OBRA, paraDinheiro, validar } from './formularios.js'
 import { camposDaFrente, frenteTemRegistros, MSG_FRENTE_COM_REGISTROS, MSG_FRENTE_DE_OUTRA_OBRA, podeEditarFrente, podeMarcarPronta } from './frentes.js'
 import { codigoEmUso, erroAoRemover, MSG_OBRA_COM_REGISTROS, obraTemRegistros, podeEntrarNaObra } from './obras.js'
 import { ehEngenheiro, lancaNoCanteiro, mexeDinheiro, podeEditarRegistro } from './permissoes.js'
@@ -71,19 +73,7 @@ export const sairDaConta = async () => {}
 export const entrar = ({ email, senha }) => responder(() => {
   const p = db.profiles.find((x) => normalizarEmail(x.email) === normalizarEmail(email))
   if (!p || db.senhas[p.id] !== senha) throw new Error('Email ou senha errados.')
-  if (!p.ativo) throw new Error('Esta conta foi desativada. Fale com o engenheiro.')
-  return p
-})
-
-export const criarConta = (valores) => responder(() => {
-  if (Object.keys(validar(CAMPOS_CRIAR_CONTA, valores)).length) throw new Error('Confira os campos marcados.')
-  if (emailEmUso(db.profiles, valores.email)) throw new Error('Já existe uma conta com este email. Use Entrar.')
-  const p = {
-    id: crypto.randomUUID(), nome: valores.nome.trim(), email: normalizarEmail(valores.email),
-    role: papelDaNovaConta(db.profiles), ativo: true,
-  }
-  db.profiles.push(p)
-  db.senhas[p.id] = valores.senha
+  if (!p.ativo) throw new Error(MSG_CONTA_BLOQUEADA)
   return p
 })
 
@@ -450,10 +440,40 @@ export const excluirMovimentoBanco = (quem, id) => responder(() => {
 })
 
 // ---------- pessoas ----------
+// No banco isto é a função admin-usuarios; aqui imita o que ela devolve e recusa.
+const ULTIMO_ACESSO = { p1: '2026-11-23T11:20:00Z', p2: '2026-11-22T21:40:00Z', p4: '2026-11-20T13:00:00Z' }
 export const listarPessoas = () => responder(() => db.profiles.map((p) => {
   const obraIds = db.membros.filter((m) => m.profile_id === p.id).map((m) => m.obra_id)
-  return { ...p, obra_ids: obraIds, obras: obraIds.map((id) => db.obras.find((o) => o.id === id)?.nome).filter(Boolean) }
+  return {
+    ...p, obra_ids: obraIds, ultimo_acesso: ULTIMO_ACESSO[p.id] ?? null,
+    obras: obraIds.map((id) => db.obras.find((o) => o.id === id)?.nome).filter(Boolean),
+  }
 }))
+
+const senhaDeExemplo = () => `teste-${Math.random().toString(36).slice(2, 8)}`
+
+export const criarPessoa = (quem, valores) => responder(() => {
+  exigirEngenheiro(quem, 'cria contas')
+  const nome = String(valores.nome ?? '').trim()
+  if (!nome) throw new Error('Preencha o nome.')
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizarEmail(valores.email))) throw new Error('Confira o email.')
+  if (emailEmUso(db.profiles, valores.email)) throw new Error(MSG_EMAIL_EM_USO)
+  const abertas = obrasDoSeletor(db.obras).map((o) => o.id)
+  const novo = obrasDoAcesso([], valores.role, valores.obraIds ?? [], abertas)
+  const falta = erroDeAcesso(valores.role, novo.obraIds) ?? novo.erro
+  if (falta) throw new Error(falta)
+  const p = { id: crypto.randomUUID(), nome, email: normalizarEmail(valores.email), role: valores.role, ativo: true }
+  db.profiles.push(p)
+  novo.obraIds.forEach((obra_id) => db.membros.push({ id: crypto.randomUUID(), obra_id, profile_id: p.id }))
+  db.senhas[p.id] = senhaDeExemplo()
+  return { id: p.id, senha: db.senhas[p.id] }
+})
+
+export const redefinirSenha = (quem, id) => responder(() => {
+  pessoaGerenciavel(quem, id)
+  db.senhas[id] = senhaDeExemplo()
+  return { senha: db.senhas[id] }
+})
 
 function pessoaGerenciavel(quem, id) {
   const p = db.profiles.find((x) => x.id === id)
@@ -474,12 +494,28 @@ export const salvarAcesso = (quem, id, { role, obraIds }) => responder(() => {
   return p
 })
 
-// Desativar não apaga: o que a pessoa lançou continua com o nome dela.
+// Bloquear não apaga: o que a pessoa lançou continua com o nome dela.
 export const definirAtivo = (quem, id, ativo) => responder(() => {
   const p = pessoaGerenciavel(quem, id)
   p.ativo = !!ativo
   return p
 })
+
+// Excluir: só conta sem nada lançado; com registro, devolve temRegistros (a tela oferece bloquear).
+export const excluirPessoa = async (quem, id, confirmacao) => {
+  let temRegistros = false
+  const r = await responder(() => {
+    const p = pessoaGerenciavel(quem, id)
+    if (!confirmaExclusao(confirmacao, p.nome)) throw new Error('Digite o nome da pessoa exatamente como aparece.')
+    const total = lancamentosDaPessoa(id, db)
+    if (total) { temRegistros = true; throw new Error(msgTemLancamentos(p.nome, total)) }
+    db.profiles = db.profiles.filter((x) => x.id !== id)
+    db.membros = db.membros.filter((m) => m.profile_id !== id)
+    delete db.senhas[id]
+    return { id }
+  })
+  return { ...r, temRegistros }
+}
 
 export const salvarMeuNome = (quem, nome) => responder(() => {
   if (!nome?.trim()) throw new Error('Preencha o nome.')

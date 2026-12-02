@@ -13,8 +13,8 @@
 import { hoje } from './config.js'
 import { supabase } from './supabase.js'
 import { obrasDoSeletor } from './escopo.js'
-import { normalizarEmail, obrasDoAcesso, podeGerenciar } from './pessoas.js'
-import { CAMPOS_CONTRATO, CAMPOS_CRIAR_CONTA, CAMPOS_FRENTE, CAMPOS_OBRA, paraDinheiro, validar } from './formularios.js'
+import { MSG_CONTA_BLOQUEADA, normalizarEmail, obrasDoAcesso, podeGerenciar } from './pessoas.js'
+import { CAMPOS_CONTRATO, CAMPOS_FRENTE, CAMPOS_OBRA, paraDinheiro, validar } from './formularios.js'
 import { camposDaFrente, podeEditarFrente } from './frentes.js'
 import { erroAoRemover, podeEntrarNaObra } from './obras.js'
 import { ehEngenheiro, lancaNoCanteiro, mexeDinheiro, podeEditarRegistro } from './permissoes.js'
@@ -111,36 +111,17 @@ export const sairDaConta = async () => { await banco().auth.signOut() }
 export const entrar = ({ email, senha }) => responder(async () => {
   const { data, error } = await banco().auth.signInWithPassword({ email: normalizarEmail(email), password: senha })
   if (error) {
-    if (error.code === 'email_not_confirmed') throw new Error('Confirme seu email primeiro: abra o link que enviamos para a sua caixa de entrada.')
+    // Bloqueado no Painel de admin: o login do Supabase recusa com user_banned.
+    if (error.code === 'user_banned') throw new Error(MSG_CONTA_BLOQUEADA)
     if (error.status === 400) throw new Error('Email ou senha errados.')
     throw error
   }
   const p = ok(await banco().from('profiles').select('*').eq('id', data.user.id).maybeSingle())
   if (!p?.ativo) {
     await banco().auth.signOut()
-    throw new Error('Esta conta foi desativada. Fale com o engenheiro.')
+    throw new Error(MSG_CONTA_BLOQUEADA)
   }
   return p
-})
-
-export const criarConta = (valores) => responder(async () => {
-  if (Object.keys(validar(CAMPOS_CRIAR_CONTA, valores)).length) throw new Error('Confira os campos marcados.')
-  const { data, error } = await banco().auth.signUp({
-    email: normalizarEmail(valores.email),
-    password: valores.senha,
-    options: { data: { nome: valores.nome.trim() } },
-  })
-  if (error) {
-    if (error.code === 'user_already_exists') throw new Error('Já existe uma conta com este email. Use Entrar.')
-    if (error.code === 'weak_password') throw new Error('Senha fraca. Use pelo menos 8 caracteres.')
-    if (/failed to fetch/i.test(error.message)) throw error
-    throw new Error('Não foi possível criar sua conta agora. Tente de novo em alguns minutos.')
-  }
-  // Com confirmação de email ligada, o Supabase não devolve sessão: a conta existe,
-  // mas só entra depois do link. Email repetido volta sem identidades (proteção do Supabase).
-  if (!data.user?.identities?.length) throw new Error('Já existe uma conta com este email. Use Entrar.')
-  if (!data.session) throw new Error('Conta criada. Abra o link que enviamos para o seu email e depois clique em Entrar.')
-  return ok(await banco().from('profiles').select('*').eq('id', data.user.id).single())
 })
 
 // ---------- obras ----------
@@ -542,47 +523,60 @@ export const excluirMovimentoBanco = (quem, id) => responder(async () => {
   return { id }
 })
 
-// ---------- pessoas ----------
-export const listarPessoas = () => responder(async () => {
-  const [profiles, membros, obras] = await Promise.all([
-    todas(() => banco().from('profiles').select('*')),
-    todas(() => banco().from('membros').select('id, obra_id, profile_id')),
-    todas(() => banco().from('obras').select('id, nome')),
-  ])
-  return profiles.sort((a, b) => a.created_at.localeCompare(b.created_at)).map((p) => {
-    const obraIds = membros.filter((m) => m.profile_id === p.id).map((m) => m.obra_id)
-    return { ...p, obra_ids: obraIds, obras: obraIds.map((id) => obras.find((o) => o.id === id)?.nome).filter(Boolean) }
-  })
-})
-
-async function pessoaGerenciavel(quem, id) {
-  const p = ok(await banco().from('profiles').select('*').eq('id', id).maybeSingle())
-  if (!podeGerenciar(quem, p)) throw new Error('Você não pode mudar o acesso desta pessoa.')
-  return p
+// ---------- pessoas (Painel de admin) ----------
+// Tudo passa pela Edge Function admin-usuarios (supabase/functions/): só ela tem a chave de
+// serviço, confere no banco se quem pede é administrador e muda perfil, situação e login.
+// Pelo navegador o banco recusa mudar perfil e situação (migration 20).
+async function painel(acao, dados = {}) {
+  const { data, error } = await banco().functions.invoke('admin-usuarios', { body: { acao, ...dados } })
+  if (!error) return data.data
+  let corpo = null
+  try { corpo = await error.context?.json() } catch (_e) { /* resposta sem corpo: rede ou servidor fora */ }
+  if (corpo?.erro) {
+    const e = new Error(corpo.erro)
+    e.temRegistros = !!corpo.temRegistros
+    throw e
+  }
+  throw new Error(error.name === 'FunctionsFetchError' ? 'failed to fetch' : 'Não deu para falar com o servidor. Tente de novo em alguns minutos.')
 }
 
-// Liberar e Editar são a mesma coisa: perfil + obras (o Mestre só vê as obras marcadas).
-// shortcut: perfil e obras gravam em passos separados (não é uma transação só); se a rede cair no
-// meio, a tela avisa o erro e o Engenheiro salva de novo. Virar uma função do banco se isso incomodar.
+export const listarPessoas = () => responder(() => painel('listar'))
+
+export const criarPessoa = (quem, valores) => responder(() => {
+  exigirEngenheiro(quem, 'cria contas')
+  return painel('criar', { nome: valores.nome, email: normalizarEmail(valores.email), role: valores.role, obraIds: valores.obraIds })
+})
+
+export const redefinirSenha = (quem, id) => responder(() => {
+  if (!podeGerenciar(quem, { id })) throw new Error('Você não pode mudar a senha desta pessoa.')
+  return painel('senha', { id })
+})
+
+// Perfil + obras. A tela manda o resultado de obrasDoAcesso (as obras concluídas antigas ficam).
 export const salvarAcesso = (quem, id, { role, obraIds }) => responder(async () => {
-  await pessoaGerenciavel(quem, id)
+  if (!podeGerenciar(quem, { id })) throw new Error('Você não pode mudar o acesso desta pessoa.')
   const atuais = await obraIdsDe(id)
   const obras = await todas(() => banco().from('obras').select('id, interna, situacao'))
   const novo = obrasDoAcesso(atuais, role, obraIds, obrasDoSeletor(obras).map((o) => o.id))
   if (novo.erro) throw new Error(novo.erro)
-  const p = ok(await banco().from('profiles').update({ role }).eq('id', id).select().single())
-  const sair = atuais.filter((oid) => !novo.obraIds.includes(oid))
-  const entrar = novo.obraIds.filter((oid) => !atuais.includes(oid))
-  if (sair.length) ok(await banco().from('membros').delete().eq('profile_id', id).in('obra_id', sair))
-  if (entrar.length) ok(await banco().from('membros').insert(entrar.map((obra_id) => ({ obra_id, profile_id: id }))))
-  return p
+  return painel('acesso', { id, role, obraIds: novo.obraIds })
 })
 
-// Desativar não apaga: o que a pessoa lançou continua com o nome dela.
-export const definirAtivo = (quem, id, ativo) => responder(async () => {
-  await pessoaGerenciavel(quem, id)
-  return ok(await banco().from('profiles').update({ ativo: !!ativo }).eq('id', id).select().single())
+// Bloquear não apaga: o que a pessoa lançou continua com o nome dela.
+export const definirAtivo = (quem, id, ativo) => responder(() => {
+  if (!podeGerenciar(quem, { id })) throw new Error('Você não pode mudar o acesso desta pessoa.')
+  return painel('bloquear', { id, bloqueado: !ativo })
 })
+
+// Excluir: só conta sem nada lançado. Com registro, o erro vem com temRegistros (a tela oferece bloquear).
+export const excluirPessoa = async (quem, id, confirmacao) => {
+  let temRegistros = false
+  const r = await responder(async () => {
+    if (!podeGerenciar(quem, { id })) throw new Error('Você não pode excluir esta pessoa.')
+    try { return await painel('excluir', { id, confirmacao }) } catch (e) { temRegistros = !!e.temRegistros; throw e }
+  })
+  return { ...r, temRegistros }
+}
 
 export const salvarMeuNome = (quem, nome) => responder(async () => {
   if (!nome?.trim()) throw new Error('Preencha o nome.')

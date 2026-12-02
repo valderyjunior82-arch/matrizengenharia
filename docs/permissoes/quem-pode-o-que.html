@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem pode o quê</title>
+<style>
+  :root { --ink:#14213d; --ouro:#c9a227; --ouro-ink:#7a5d00; --fundo:#f6f5f1; --card:#fff; --linha:#dedbd2; --suave:#5f6470; --mudou:#fff1c2; --mudou-borda:#d49a00; --ok:#1f7a4d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fundo); color:var(--ink); font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background:var(--ink); color:#fff; padding:20px 16px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; color:#cfd5e3; font-size:14px; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h2 { font-size:18px; margin:32px 0 8px; }
+  .ajuda { background:var(--card); border:1px solid var(--linha); border-radius:8px; padding:12px 16px; font-size:14px; }
+  .ajuda dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 12px; margin:8px 0 0; }
+  .ajuda dt { font-weight:600; }
+  .ajuda dd { margin:0; color:var(--suave); }
+  .marcas { margin-top:8px; color:var(--suave); }
+  .assunto { margin-top:24px; }
+  .assunto > h3 { font-size:16px; margin:0 0 8px; padding-bottom:4px; border-bottom:2px solid var(--ouro); }
+  .linha { background:var(--card); border:1px solid var(--linha); border-radius:8px; padding:12px; margin-bottom:8px; }
+  .linha.confirmada { border-color:var(--ok); box-shadow: inset 4px 0 0 var(--ok); }
+  .topo { display:flex; gap:12px; align-items:flex-start; justify-content:space-between; }
+  .acao { font-weight:600; }
+  .acao small { display:block; font-weight:400; color:var(--suave); font-size:14px; }
+  .conf { display:flex; gap:6px; align-items:center; font-size:14px; white-space:nowrap; color:var(--suave); cursor:pointer; }
+  .conf input { width:20px; height:20px; }
+  .celulas { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px 8px; margin-top:8px; }
+  .celula label { display:block; font-size:12px; color:var(--suave); margin-bottom:2px; }
+  select, textarea { width:100%; font:inherit; font-size:15px; border:1px solid var(--linha); border-radius:6px; padding:6px; background:#fff; color:var(--ink); }
+  select.mudou { background:var(--mudou); border-color:var(--mudou-borda); font-weight:600; }
+  .era { font-size:12px; color:var(--ouro-ink); min-height:16px; }
+  .pergunta { background:var(--card); border:1px solid var(--linha); border-radius:8px; padding:12px; margin-bottom:8px; }
+  .pergunta .rec { margin:6px 0; font-size:14px; color:var(--suave); }
+  .pergunta .rec b { color:var(--ink); }
+  .tag { display:inline-block; font-size:12px; padding:1px 6px; border-radius:4px; background:#e8ebf2; margin-left:4px; vertical-align:middle; }
+  .tag.voce { background:var(--mudou); color:var(--ouro-ink); }
+  .escolha { display:flex; flex-wrap:wrap; gap:8px 16px; margin:6px 0; font-size:15px; }
+  .escolha label { display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .escolha input { width:18px; height:18px; }
+  .fim { background:var(--fundo); border-top:1px solid var(--linha); padding:12px 16px; margin:32px -16px 0; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:12px 20px; background:var(--ink); color:#fff; cursor:pointer; }
+  button:active { transform:translateY(1px); }
+  button.secundario { background:transparent; color:var(--ink); border:1px solid var(--linha); }
+  .placar { font-size:14px; color:var(--suave); }
+  #saida { width:100%; min-height:200px; margin-top:8px; font:13px/1.4 ui-monospace, Consolas, monospace; display:none; }
+  #aviso { font-size:14px; color:var(--ok); font-weight:600; }
+  @media (min-width:768px) {
+    main { padding:24px; }
+    .linha { display:grid; grid-template-columns:260px 1fr 120px; gap:12px; align-items:start; }
+    .topo { display:contents; }
+    .acao { grid-column:1; grid-row:1; }
+    .conf { grid-column:3; grid-row:1; justify-self:end; padding-top:18px; }
+    .celulas { grid-column:2; grid-row:1; margin-top:0; grid-template-columns:repeat(5, 1fr); }
+    .fim { position:sticky; bottom:0; margin:32px -24px 0; padding:12px 24px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quem pode o quê · Matriz Engenharia</h1>
+  <p>Proposta de 01/12/2026. Mude o que estiver errado, marque “confirmado” em cada linha, responda as perguntas e, no fim, toque em “Copiar o resultado”.</p>
+</header>
+<main>
+  <div class="ajuda">
+    <b>O que cada valor quer dizer</b>
+    <dl>
+      <dt>pode</dt><dd>pode, nas obras dele</dd>
+      <dt>só os dele</dt><dd>só no que ele mesmo lançou</dd>
+      <dt>só da equipe dele</dt><dd>só no que é das pessoas abaixo dele (hoje ninguém tem equipe no app)</dd>
+      <dt>só ver</dt><dd>lê, não mexe</dd>
+      <dt>·</dt><dd>não pode e não vê o botão</dd>
+      <dt>ninguém</dt><dd>nem você: o banco faz sozinho</dd>
+    </dl>
+    <div class="marcas">💰 é dinheiro e ⚖ é dado pessoal de outra pessoa: esses itens são decisão sua. ⚠ = o app faz diferente hoje (vai para a conferência).<br>O que você mudar fica amarelo, com o valor antigo embaixo. Suas marcas ficam guardadas neste navegador.</div>
+  </div>
+
+  <h2>O quadro</h2>
+  <div id="quadro"></div>
+
+  <h2>As perguntas</h2>
+  <div id="perguntas"></div>
+
+  <div class="fim">
+    <button id="copiar">Copiar o resultado</button>
+    <button id="limpar" class="secundario">Voltar à proposta</button>
+    <span class="placar" id="placar"></span>
+    <span id="aviso"></span>
+    <textarea id="saida" readonly></textarea>
+  </div>
+</main>
+
+<script>
+const PERFIS = ['Engenheiro', 'Financeiro', 'Contador', 'Mestre', 'Cliente']
+const VALORES = ['pode', 'só os dele', 'só da equipe dele', 'só ver', '·', 'ninguém']
+const P = 'pode', D = 'só os dele', V = 'só ver', N = '·', X = 'ninguém'
+
+// [assunto, chave, ação, detalhe, [Eng, Fin, Cont, Mestre, Cliente]]
+const LINHAS = [
+  ['Obra', 'obra.ver', 'Ver nome e situação', '', [P, V, V, V, V]],
+  ['Obra', 'obra.ver_endereco_cliente', 'Ver endereço e nome do cliente ⚖', 'O Cliente vê só a obra dele', [P, V, V, V, V]],
+  ['Obra', 'obra.criar', 'Criar', '', [P, N, N, N, N]],
+  ['Obra', 'obra.editar', 'Editar', '', [P, N, N, N, N]],
+  ['Obra', 'obra.apagar', 'Apagar', 'Só a obra sem nada lançado', [P, N, N, N, N]],
+  ['Obra', 'obra.parar_concluir', 'Parar ou concluir', 'A concluída sai do seletor e continua no Caixa geral', [P, N, N, N, N]],
+
+  ['Pessoas', 'pessoas.ver_lista', 'Ver a lista de pessoas, com o email', '', [P, N, N, N, N]],
+  ['Pessoas', 'pessoas.ver_nome_autor', 'Ver o nome de quem lançou', 'No diário e nas fotos', [P, N, N, P, P]],
+  ['Pessoas', 'pessoas.liberar', 'Criar conta, redefinir senha, mudar perfil e obras, bloquear', 'Só pelo Painel de admin; ninguém muda o próprio acesso; o último Engenheiro ativo não sai', [P, N, N, N, N]],
+  ['Pessoas', 'pessoas.editar_proprio_nome', 'Editar o próprio nome', '', [D, D, D, D, D]],
+  ['Pessoas', 'pessoas.apagar', 'Excluir conta', 'Só conta sem nada lançado (cadastro feito errado); quem saiu da equipe se bloqueia', [P, N, N, N, N]],
+
+  ['Frentes', 'frentes.ver', 'Ver', 'Contador: só o nome do serviço, dentro da nota', [P, V, N, V, V]],
+  ['Frentes', 'frentes.ver_responsavel', 'Ver o responsável (empreiteiro) ⚖', 'O Cliente não vê desde a migration 17', [P, V, N, V, N]],
+  ['Frentes', 'frentes.ver_comentario_devolucao', 'Ver o comentário de devolução', 'Só quem lança no canteiro', [P, N, N, V, N]],
+  ['Frentes', 'frentes.criar', 'Criar', '', [P, N, N, N, N]],
+  ['Frentes', 'frentes.editar', 'Editar', '', [P, N, N, N, N]],
+  ['Frentes', 'frentes.apagar', 'Apagar', 'Só sem nada ligado', [P, N, N, N, N]],
+  ['Frentes', 'frentes.marcar_pronta', 'Marcar pronta', 'Vai para aprovação', [P, N, N, P, N]],
+  ['Frentes', 'frentes.aprovar_devolver', 'Aprovar ou devolver', 'Devolver pede comentário', [P, N, N, N, N]],
+  ['Frentes', 'frentes.avanco_automatico', '% e último avanço', 'O diário atualiza sozinho', [X, X, X, X, X]],
+
+  ['Diário', 'diario.ver', 'Ver Avanço e Equipe', '', [P, N, N, P, V]],
+  ['Diário', 'diario.ver_ocorrencia', 'Ver Ocorrência', '', [P, N, N, P, N]],
+  ['Diário', 'diario.criar', 'Criar', 'Mestre só com a data de hoje', [P, N, N, P, N]],
+  ['Diário', 'diario.editar', 'Editar', 'Mestre só no mesmo dia', [P, N, N, D, N]],
+  ['Diário', 'diario.apagar', 'Apagar', 'Mestre só no mesmo dia', [P, N, N, D, N]],
+
+  ['Fotos', 'fotos.ver', 'Ver', 'Cliente sem as fotos de Ocorrência', [P, N, N, P, V]],
+  ['Fotos', 'fotos.criar', 'Criar', 'Mestre só no dia de hoje', [P, N, N, P, N]],
+  ['Fotos', 'fotos.apagar', 'Apagar', 'Mestre só no mesmo dia', [P, N, N, D, N]],
+
+  ['Materiais', 'materiais.ver', 'Ver, com o fornecedor', 'Financeiro: só para ligar a nota', [P, V, N, P, N]],
+  ['Materiais', 'materiais.pedir', 'Pedir', 'Nasce “Aguardando aprovação”', [P, N, N, P, N]],
+  ['Materiais', 'materiais.criar_compra', 'Criar já como compra', '', [P, N, N, N, N]],
+  ['Materiais', 'materiais.aprovar', 'Aprovar pedido', '', [P, N, N, N, N]],
+  ['Materiais', 'materiais.recusar', 'Recusar pedido', 'Apaga o pedido', [P, N, N, N, N]],
+  ['Materiais', 'materiais.cancelar_proprio_pedido', 'Cancelar o próprio pedido', 'Pergunta G', [P, N, N, N, N]],
+  ['Materiais', 'materiais.editar', 'Editar', '', [P, N, N, N, N]],
+  ['Materiais', 'materiais.apagar', 'Apagar', 'Só sem nota ligada', [P, N, N, N, N]],
+  ['Materiais', 'materiais.marcar_entregue', 'Marcar entregue', 'Só depois de aprovado', [P, N, N, P, N]],
+
+  ['Notas e parcelas 💰', 'notas.ver', 'Ver, com o valor', '', [P, P, V, N, N]],
+  ['Notas e parcelas 💰', 'notas.criar', 'Criar, com a foto da nota', '', [P, P, N, N, N]],
+  ['Notas e parcelas 💰', 'notas.editar', 'Editar', 'Pergunta B', [P, P, N, N, N]],
+  ['Notas e parcelas 💰', 'notas.apagar', 'Apagar', 'Pergunta B', [P, P, N, N, N]],
+  ['Notas e parcelas 💰', 'notas.aporte_socio', 'Lançar Aporte de sócio', 'Só na Empresa (sem obra)', [P, P, N, N, N]],
+  ['Notas e parcelas 💰', 'notas.importar_planilha', 'Importar a planilha', 'Só pelo script, nunca pelo app', [X, X, X, X, X]],
+
+  ['Contrato do empreiteiro 💰', 'contrato.ver', 'Ver, com o valor', '', [P, P, V, N, N]],
+  ['Contrato do empreiteiro 💰', 'contrato.criar', 'Criar', '', [P, P, N, N, N]],
+  ['Contrato do empreiteiro 💰', 'contrato.editar', 'Editar', 'Nunca abaixo do já pago', [P, P, N, N, N]],
+  ['Contrato do empreiteiro 💰', 'contrato.apagar', 'Apagar', 'Só sem nota ligada', [P, P, N, N, N]],
+
+  ['Bancos 💰', 'bancos.ver', 'Ver o saldo', '', [P, P, V, N, N]],
+  ['Bancos 💰', 'bancos.mexer', 'Criar, editar, apagar saldo inicial e transferência', '', [P, P, N, N, N]],
+
+  ['Fornecedores (Cadastros)', 'fornecedores.ver', 'Ver', '', [P, P, V, N, N]],
+  ['Fornecedores (Cadastros)', 'fornecedores.mexer', 'Criar, editar, apagar', 'A nota antiga guarda o nome', [P, P, N, N, N]],
+
+  ['Caixa geral 💰', 'caixa.ver', 'Ver todas as obras juntas', 'É comparativo entre obras', [P, P, V, N, N]],
+
+  ['Painel Hoje', 'hoje.ver', 'Ver', '', [P, N, N, N, N]],
+
+  ['Histórico de mudanças', 'historico.ver', 'Ver', 'Não existe hoje (pergunta F)', [N, N, N, N, N]],
+  ['Histórico de mudanças', 'historico.mexer', 'Criar, editar, apagar', 'Só o banco escreve', [X, X, X, X, X]],
+]
+
+// [id, texto, recomendação, só você decide?]
+const PERGUNTAS = [
+  ['A', '💰 Quem vê valor (notas, contratos, saldo dos bancos)?', 'Manter o de hoje: Engenheiro, Financeiro e Contador. Mestre e Cliente nunca.', true],
+  ['B', '💰 O Financeiro edita e apaga QUALQUER nota, inclusive as suas e as da planilha?', 'Sim, ele cuida do caixa. Mas leia a pergunta F junto.', true],
+  ['C', '⚖ O Mestre vê o endereço da obra e o nome do cliente?', 'Sim, é a obra em que ele trabalha (hoje já vê).', true],
+  ['D', '⚖ O Cliente vê o nome do responsável de cada frente (o empreiteiro)?', 'Não, como diz o seu plano. Hoje vê; seria corrigido na conferência.', true],
+  ['E', '⚖ O Mestre vê o nome do fornecedor do material?', 'Sim (você já confirmou no plano).', true],
+  ['F', '💰 Guardar quem mudou ou apagou uma nota, e quando (histórico)?', 'Sim, mas depois, só para o dinheiro. Até lá, nota editada não deixa rastro: risco aceito por você.', true],
+  ['G', 'O Mestre pode cancelar o próprio pedido de material?', 'Não por enquanto: ele pede para você recusar. Para permitir, o banco teria de guardar quem pediu.', true],
+  ['H', 'Existe rascunho que só o autor vê?', 'Não ter. “Previsto” numa nota é conta a pagar, não rascunho.', false],
+  ['I', 'Apagar é de vez ou desativar?', 'De vez, só o que não tem nada ligado (o banco recusa e a tela diz o que está ligado). Pessoa nunca se apaga, só se desativa.', false],
+  ['J', 'A foto sai junto quando o registro do diário é apagado?', 'Sim, sai junto (o arquivo fica no Storage, limite que você já aceitou).', false],
+  ['K', 'Alguma coisa se assina e trava?', 'Nada por enquanto. O diário já trava sozinho para o Mestre na virada do dia; só você edita dia anterior. Assinar fica para depois de usar.', false],
+  ['L', 'O cadastro público continua aberto (conta nova entra como Aguardando)?', 'Não: fechado desde 01/12 (Painel de admin). Quem cria a conta é o Engenheiro, com senha provisória.', false],
+  ['M', 'Obra concluída fica só para leitura?', 'Não trava: sai do seletor, continua no Caixa geral, e você ainda pode corrigir.', false],
+]
+
+const CHAVE = 'matriz:quem-pode-o-que:v1'
+let estado = { celulas: {}, conf: {}, resp: {} }
+try { const s = localStorage.getItem(CHAVE); if (s) estado = Object.assign(estado, JSON.parse(s)) } catch (e) {}
+function guardar() { try { localStorage.setItem(CHAVE, JSON.stringify(estado)) } catch (e) {} placar() }
+
+function valorAtual(linha, i) { return estado.celulas[linha[1] + '|' + i] ?? linha[4][i] }
+
+function montarQuadro() {
+  const raiz = document.getElementById('quadro')
+  raiz.innerHTML = ''
+  let grupo = null, assunto = null
+  for (const linha of LINHAS) {
+    if (linha[0] !== assunto) {
+      assunto = linha[0]
+      grupo = document.createElement('section')
+      grupo.className = 'assunto'
+      grupo.innerHTML = '<h3></h3>'
+      grupo.firstChild.textContent = assunto
+      raiz.appendChild(grupo)
+    }
+    const el = document.createElement('div')
+    el.className = 'linha' + (estado.conf[linha[1]] ? ' confirmada' : '')
+    const topo = document.createElement('div'); topo.className = 'topo'
+    const acao = document.createElement('div'); acao.className = 'acao'; acao.textContent = linha[2]
+    if (linha[3]) { const s = document.createElement('small'); s.textContent = linha[3]; acao.appendChild(s) }
+    const conf = document.createElement('label'); conf.className = 'conf'
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!estado.conf[linha[1]]
+    cb.onchange = () => { estado.conf[linha[1]] = cb.checked; el.classList.toggle('confirmada', cb.checked); guardar() }
+    conf.append(cb, 'confirmado')
+    topo.append(acao, conf)
+    const cel = document.createElement('div'); cel.className = 'celulas'
+    PERFIS.forEach((perfil, i) => {
+      const c = document.createElement('div'); c.className = 'celula'
+      const id = 'c-' + linha[1] + '-' + i
+      const lb = document.createElement('label'); lb.htmlFor = id; lb.textContent = perfil
+      const sel = document.createElement('select'); sel.id = id
+      for (const v of VALORES) { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o) }
+      const era = document.createElement('div'); era.className = 'era'
+      const pintar = () => {
+        const mudou = sel.value !== linha[4][i]
+        sel.classList.toggle('mudou', mudou)
+        era.textContent = mudou ? 'era: ' + linha[4][i] : ''
+      }
+      sel.value = valorAtual(linha, i)
+      sel.onchange = () => {
+        if (sel.value === linha[4][i]) delete estado.celulas[linha[1] + '|' + i]
+        else estado.celulas[linha[1] + '|' + i] = sel.value
+        pintar(); guardar()
+      }
+      pintar()
+      c.append(lb, sel, era); cel.appendChild(c)
+    })
+    el.append(topo, cel)
+    grupo.appendChild(el)
+  }
+}
+
+function montarPerguntas() {
+  const raiz = document.getElementById('perguntas')
+  raiz.innerHTML = ''
+  for (const [id, texto, rec, voce] of PERGUNTAS) {
+    const r = estado.resp[id] || { escolha: '', texto: '' }
+    const el = document.createElement('div'); el.className = 'pergunta'
+    const t = document.createElement('div')
+    t.innerHTML = '<b></b>'; t.firstChild.textContent = id + '. ' + texto
+    const tag = document.createElement('span'); tag.className = 'tag' + (voce ? ' voce' : '')
+    tag.textContent = voce ? 'você decide' : 'recomendação: só confirme'
+    t.appendChild(tag)
+    const re = document.createElement('div'); re.className = 'rec'
+    re.innerHTML = '<b>Minha recomendação:</b> '; re.append(rec)
+    const esc = document.createElement('div'); esc.className = 'escolha'
+    const ta = document.createElement('textarea'); ta.rows = 2; ta.placeholder = 'Sua resposta (obrigatória se escolher “Quero diferente”)'
+    ta.value = r.texto
+    for (const [v, rot] of [['concordo', 'Concordo'], ['diferente', 'Quero diferente'], ['depois', 'Decidir depois']]) {
+      const lb = document.createElement('label')
+      const rd = document.createElement('input'); rd.type = 'radio'; rd.name = 'p-' + id; rd.value = v; rd.checked = r.escolha === v
+      rd.onchange = () => { estado.resp[id] = { escolha: v, texto: ta.value }; guardar() }
+      lb.append(rd, rot); esc.appendChild(lb)
+    }
+    ta.oninput = () => { const at = estado.resp[id] || { escolha: '' }; estado.resp[id] = { escolha: at.escolha, texto: ta.value }; guardar() }
+    el.append(t, re, esc, ta)
+    raiz.appendChild(el)
+  }
+}
+
+function placar() {
+  const conf = LINHAS.filter(l => estado.conf[l[1]]).length
+  const resp = PERGUNTAS.filter(p => (estado.resp[p[0]] || {}).escolha).length
+  const mud = Object.keys(estado.celulas).length
+  document.getElementById('placar').textContent =
+    `${conf} de ${LINHAS.length} linhas confirmadas · ${resp} de ${PERGUNTAS.length} perguntas respondidas · ${mud} célula(s) mudada(s)`
+}
+
+function resultado() {
+  const out = []
+  out.push('QUEM PODE O QUÊ · Matriz Engenharia · resultado de ' + new Date().toLocaleString('pt-BR'))
+  out.push('')
+  out.push('QUADRO (assunto | chave | ação | ' + PERFIS.join(' | ') + ' | confirmado)')
+  for (const l of LINHAS) {
+    const vals = PERFIS.map((_, i) => {
+      const v = valorAtual(l, i)
+      return v === l[4][i] ? v : `${v} (era ${l[4][i]})`
+    })
+    out.push([l[0], l[1], l[2] + (l[3] ? ' · ' + l[3] : ''), ...vals, estado.conf[l[1]] ? 'sim' : 'NÃO'].join(' | '))
+  }
+  out.push('')
+  out.push('O QUE EU MUDEI')
+  const mudancas = []
+  for (const l of LINHAS) PERFIS.forEach((p, i) => {
+    const v = valorAtual(l, i)
+    if (v !== l[4][i]) mudancas.push(`- ${l[1]} · ${p}: ${l[4][i]} → ${v}`)
+  })
+  out.push(...(mudancas.length ? mudancas : ['- nada']))
+  out.push('')
+  out.push('PERGUNTAS')
+  for (const [id, texto, rec] of PERGUNTAS) {
+    const r = estado.resp[id] || {}
+    const esc = { concordo: 'CONCORDO com a recomendação', diferente: 'QUERO DIFERENTE', depois: 'DECIDIR DEPOIS' }[r.escolha] || 'SEM RESPOSTA'
+    out.push(`${id}. ${texto}`)
+    out.push(`   Recomendação: ${rec}`)
+    out.push(`   Resposta: ${esc}${r.texto ? ' · ' + r.texto.trim() : ''}`)
+  }
+  return out.join('\n')
+}
+
+document.getElementById('copiar').onclick = async () => {
+  const txt = resultado()
+  const saida = document.getElementById('saida')
+  const aviso = document.getElementById('aviso')
+  saida.value = txt
+  let ok = false
+  try { await navigator.clipboard.writeText(txt); ok = true } catch (e) {}
+  if (!ok) { saida.style.display = 'block'; saida.select(); try { ok = document.execCommand('copy') } catch (e) {} }
+  aviso.textContent = ok ? 'Copiado. Cole na conversa.' : 'Não consegui copiar sozinho: selecione o texto abaixo e copie.'
+  if (!ok) saida.style.display = 'block'
+}
+
+document.getElementById('limpar').onclick = () => {
+  if (!confirm('Apagar as suas mudanças, confirmações e respostas, e voltar à proposta?')) return
+  estado = { celulas: {}, conf: {}, resp: {} }
+  guardar(); montarQuadro(); montarPerguntas()
+}
+
+montarQuadro(); montarPerguntas(); placar()
+</script>
+</body>
+</html>

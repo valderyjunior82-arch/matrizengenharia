@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import {
-  criarConta as criarContaDados, entrar as entrarDados, obterPerfil, retomarSessao, sairDaConta,
+  entrar as entrarDados, obterPerfil, retomarSessao, sairDaConta,
 } from './dados.js'
 
 // Quem está usando o app. No banco, o login do Supabase guarda a sessão sozinho;
@@ -25,7 +25,7 @@ export function SessaoProvider({ children }) {
   // Reabriu o app: volta logado, se a sessão ainda vale e a conta segue ativa.
   useEffect(() => { retomarSessao(lerGuardado()).then(setProfile) }, [])
 
-  // Entrar e Criar conta devolvem { data, erro }: a tela mostra o erro.
+  // Entrar devolve { data, erro }: a tela mostra o erro.
   const comecar = async (pedido) => {
     const r = await pedido
     if (r.data) { guardar(r.data.id); setProfile(r.data) }
@@ -42,7 +42,6 @@ export function SessaoProvider({ children }) {
     profile: estado.profile,
     carregando: estado.carregando,
     entrar: (valores) => comecar(entrarDados(valores)),
-    criarConta: (valores) => comecar(criarContaDados(valores)),
     atualizarPerfil: setProfile,
     // Relê a conta: liberada, o App troca de tela sozinho; desativada, volta ao login.
     // Falha de rede não desloga: só tenta de novo na próxima conferida.

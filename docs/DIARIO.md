@@ -121,3 +121,8 @@ Uma linha por item aprovado na página de testes: data · o que mudou · o que p
 - 27/11/2026 · Tipos de usuário · Cliente não vê Ocorrência no diário (nem a foto dela) e não vê o comentário de devolução da frente; Mestre e Engenheiro continuam vendo.
 - 27/11/2026 · Tipos de usuário · Frentes, Hoje e detalhe da frente continuam abrindo para Engenheiro e Mestre nas duas obras depois de a leitura passar pela função do banco.
 - 28/11/2026 · Tipos de usuário · Financeiro volta a ver a lista Frente no Lançar nota nas duas obras e continua cadastrando e excluindo contrato (conserto da migration 16).
+- 01/12/2026 · Painel de admin · Engenheiro cria usuário (Mestre, só Apto 501) com senha provisória; ele entra numa janela anônima, vê só a obra dele e não vê o Painel de admin.
+- 01/12/2026 · Painel de admin · Mestre tenta criar usuário e virar administrador pela função e direto no banco: as três recusadas (403); sem login, criar conta com a chave pública é recusado (signup_disabled).
+- 01/12/2026 · Painel de admin · Bloquear tira o usuário do app aberto e impede novo login (user_banned); desbloquear devolve o acesso.
+- 01/12/2026 · Painel de admin · Redefinir senha: a antiga para de entrar, a nova entra.
+- 01/12/2026 · Painel de admin · Excluir só com o nome digitado; login, perfil e obras liberadas somem do banco.

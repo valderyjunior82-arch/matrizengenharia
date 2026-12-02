@@ -125,12 +125,6 @@ export const CAMPOS_ENTRAR = [
   { nome: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: true, auto: 'current-password' },
 ]
 
-export const CAMPOS_CRIAR_CONTA = [
-  { nome: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, auto: 'name' },
-  { nome: 'email', rotulo: 'Email', tipo: 'email', obrigatorio: true, auto: 'email' },
-  { nome: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: true, minCaracteres: 8, auto: 'new-password', ajuda: 'Mínimo 8 caracteres.' },
-]
-
 export const CAMPOS_MEU_NOME = [
   { nome: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, auto: 'name' },
 ]
@@ -195,7 +189,6 @@ export function validar(campos, valores, listas = null) {
     const injetada = c.opcoesDe && c.obrigatorio && listas?.[c.opcoesDe]
     if (c.tipo === 'lista' && injetada && !injetada.some((o) => o.valor === bruto)) erros[c.nome] = 'Escolha uma opção da lista.'
     if (c.tipo === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(bruto).trim())) erros[c.nome] = 'Email inválido. Ex.: nome@gmail.com'
-    if (c.minCaracteres && String(bruto).length < c.minCaracteres) erros[c.nome] = `Mínimo ${c.minCaracteres} caracteres.`
     const antes = c.naoAntesDe && valores[c.naoAntesDe]
     if (antes && String(bruto) < String(antes)) {
       erros[c.nome] = `Não pode ser antes de: ${campos.find((x) => x.nome === c.naoAntesDe)?.rotulo ?? c.naoAntesDe}.`

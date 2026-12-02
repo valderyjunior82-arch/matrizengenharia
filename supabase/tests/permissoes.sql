@@ -18,6 +18,7 @@ declare
   obra_nova uuid; n_frente uuid;
   reg_eq uuid; reg_oc uuid;  -- um registro de Equipe e uma Ocorrência na obra A, com foto (migration 15)
   emp uuid;  -- a obra interna "Empresa (sem obra)", que já existe no banco
+  contrato_b uuid;  -- contrato que o Financeiro cadastra na obra B (migration 19)
 begin
   -- pessoas (o gatilho cria os profiles; o primeiro do teste NÃO é o primeiro do sistema
   -- se já houver contas, então os papéis são acertados à mão logo depois)
@@ -52,7 +53,7 @@ begin
   insert into public.fotos (obra_id, registro_id, data, caminho, autor_id) values
     (obra_a, reg_eq, public.hoje_obra(), obra_a || '/' || public.hoje_obra() || '/a.jpg', eng),
     (obra_a, reg_oc, public.hoje_obra(), obra_a || '/' || public.hoje_obra() || '/oc.jpg', eng);
-  update public.frentes set comentario_devolucao = 'Comentário interno' where id = frente_a;
+  update public.frentes set comentario_devolucao = 'Comentário interno', responsavel = 'Empreiteiro A' where id = frente_a;
   -- arquivos de foto (só a linha; o arquivo em si não importa para a regra), um em cada obra
   insert into storage.objects (bucket_id, name) values
     ('fotos-obra', obra_a || '/' || public.hoje_obra() || '/a.jpg'),
@@ -157,6 +158,8 @@ begin
   if n <> 1 then falhas := falhas || text 'Mestre NÃO lê a Ocorrência da obra dele'; end if;
   select count(*) into n from public.frentes_da_obra(obra_a) where comentario_devolucao = 'Comentário interno';
   if n <> 1 then falhas := falhas || text 'Mestre NÃO lê o comentário de devolução'; end if;
+  select count(*) into n from public.frentes_da_obra(obra_a) where responsavel = 'Empreiteiro A';
+  if n <> 1 then falhas := falhas || text 'Mestre NÃO lê o responsável da frente'; end if;
   begin insert into storage.objects (bucket_id, name, owner_id) values ('fotos-obra', obra_a || '/' || public.hoje_obra() || '/m.jpg', mestre::text);
   exception when others then falhas := falhas || ('Mestre não envia foto de hoje na A: ' || sqlerrm); end;
   ok := false;
@@ -256,6 +259,9 @@ begin
   if n <> 0 then falhas := falhas || text 'Cliente lê a tabela frentes (com o comentário de devolução)'; end if;
   select count(*) into n from public.frentes_da_obra(obra_a) where servico = 'Gesso A' and comentario_devolucao is null;
   if n <> 1 then falhas := falhas || text 'Cliente não lê a frente da obra dele, ou lê o comentário de devolução'; end if;
+  -- migration 17: nem o nome do responsável (o empreiteiro); quadro, pergunta D
+  select count(*) into n from public.frentes_da_obra(obra_a) where servico = 'Gesso A' and responsavel is null;
+  if n <> 1 then falhas := falhas || text 'Cliente lê o nome do responsável da frente'; end if;
   select count(*) into n from public.frentes_da_obra(obra_b);
   if n <> 0 then falhas := falhas || text 'Cliente lê frente da obra B'; end if;
   select count(*) into n from public.registros_diario where tipo = 'Ocorrência';
@@ -329,6 +335,8 @@ begin
   -- migration 16: é por esta função que o app lê (Lançar nota, Cadastrar contrato); sem o comentário de devolução
   select count(*) into n from public.frentes_da_obra(obra_a) where servico = 'Gesso A' and comentario_devolucao is null;
   if n <> 1 then falhas := falhas || text 'Financeiro não lê a frente pela função (lista Frente vazia), ou lê o comentário'; end if;
+  select count(*) into n from public.frentes_da_obra(obra_a) where responsavel = 'Empreiteiro A';
+  if n <> 1 then falhas := falhas || text 'Financeiro NÃO lê o responsável da frente'; end if;
   select count(*) into n from public.materiais where obra_id = obra_b;
   if n = 0 then falhas := falhas || text 'Financeiro não lê materiais (ligar nota a material)'; end if;
   select count(*) into n from public.registros_diario;
@@ -341,6 +349,17 @@ begin
   exception when others then falhas := falhas || ('Financeiro não envia foto de nota: ' || sqlerrm); end;
   begin insert into public.lancamentos (obra_id, data, tipo, categoria, valor, pago_por, autor_id) values (obra_b, current_date, 'Saída', 'Outros', 10, 'Engenheiro', fin);
   exception when others then falhas := falhas || ('Financeiro não lança nota: ' || sqlerrm); end;
+  -- migration 18: Aporte de sócio só na Empresa, também no banco (quadro: notas.aporte_socio)
+  begin insert into public.lancamentos (obra_id, data, tipo, categoria, valor, banco, autor_id) values (emp, current_date, 'Entrada', 'Aporte de sócio', 10, 'Inter', fin);
+  exception when others then falhas := falhas || ('Financeiro não lança Aporte na Empresa: ' || sqlerrm); end;
+  ok := false;
+  begin insert into public.lancamentos (obra_id, data, tipo, categoria, valor, banco, autor_id) values (obra_b, current_date, 'Entrada', 'Aporte de sócio', 10, 'Inter', fin);
+  exception when others then ok := sqlerrm = 'Aporte de sócio só se lança na Empresa (sem obra).'; end;
+  if not ok then falhas := falhas || text 'Aporte de sócio aceito em obra de cliente (ou a frase mudou)'; end if;
+  ok := false;
+  begin update public.lancamentos set obra_id = obra_b where obra_id = emp and categoria = 'Aporte de sócio' and autor_id = fin;
+  exception when others then ok := true; end;
+  if not ok then falhas := falhas || text 'Aporte de sócio movido da Empresa para obra de cliente'; end if;
   update public.lancamentos set descricao = 'editada' where obra_id = obra_a;
   get diagnostics n = row_count;
   if n <> 1 then falhas := falhas || text 'Financeiro não edita nota'; end if;
@@ -348,8 +367,17 @@ begin
   exception when others then falhas := falhas || ('Financeiro não informa saldo: ' || sqlerrm); end;
   begin insert into public.fornecedores (nome) values ('Fornecedor do Financeiro Teste');
   exception when others then falhas := falhas || ('Financeiro não cadastra fornecedor: ' || sqlerrm); end;
-  begin insert into public.contratos_empreiteiros (obra_id, frente_id, empreiteiro, valor_contratado) values (obra_b, frente_b, 'Emp B', 50);
+  begin insert into public.contratos_empreiteiros (obra_id, frente_id, empreiteiro, valor_contratado) values (obra_b, frente_b, 'Emp B', 50) returning id into contrato_b;
   exception when others then falhas := falhas || ('Financeiro não cadastra contrato: ' || sqlerrm); end;
+  -- migration 19: o valor do contrato não fica abaixo do já pago (quadro: contrato.editar)
+  insert into public.lancamentos (obra_id, data, tipo, categoria, valor, pago_por, contrato_empreiteiro_id, autor_id)
+    values (obra_b, current_date, 'Saída', 'Mão de obra', 30, 'Engenheiro', contrato_b, fin);
+  ok := false;
+  begin update public.contratos_empreiteiros set valor_contratado = 20 where id = contrato_b;
+  exception when others then ok := sqlerrm = 'O valor não pode ser menor que o já pago (R$ 30,00).'; end;
+  if not ok then falhas := falhas || text 'Contrato aceita valor abaixo do já pago (ou a frase mudou)'; end if;
+  begin update public.contratos_empreiteiros set valor_contratado = 30, observacao = 'igual ao pago' where id = contrato_b;
+  exception when others then falhas := falhas || ('Contrato recusa valor igual ao já pago: ' || sqlerrm); end;
   update public.frentes set percentual = 99 where id = frente_a;
   get diagnostics n = row_count;
   if n <> 0 then falhas := falhas || text 'Financeiro edita frente'; end if;
@@ -464,11 +492,19 @@ begin
   ok := false;
   begin insert into public.fornecedores (nome) values (' fornecedor teste PERMISSÃO '); exception when others then ok := true; end;
   if not ok then falhas := falhas || text 'Fornecedor com nome repetido aceito'; end if;
-  begin update public.profiles set role = 'Mestre' where id = espera;
-  exception when others then falhas := falhas || ('Engenheiro não libera outra pessoa: ' || sqlerrm); end;
+  -- migration 20: perfil e situação só mudam pelo Painel de admin (função admin-usuarios, chave de serviço).
+  -- Pelo navegador, nem o Engenheiro muda: nem de outra pessoa, nem a própria.
+  ok := false;
+  begin update public.profiles set role = 'Mestre' where id = espera; exception when others then ok := true; end;
+  if not ok then falhas := falhas || text 'Engenheiro muda perfil pelo navegador (só o Painel de admin pode)'; end if;
+  ok := false;
+  begin update public.profiles set ativo = false where id = mestre; exception when others then ok := true; end;
+  if not ok then falhas := falhas || text 'Engenheiro bloqueia pelo navegador (só o Painel de admin pode)'; end if;
   ok := false;
   begin update public.profiles set role = 'Mestre' where id = eng; exception when others then ok := true; end;
   if not ok then falhas := falhas || text 'Engenheiro muda o próprio perfil'; end if;
+  begin update public.profiles set nome = 'Espera Renomeado' where id = espera;
+  exception when others then falhas := falhas || ('Engenheiro não edita o nome de outra pessoa: ' || sqlerrm); end;
   ok := false;
   begin insert into public.lancamentos (obra_id, data, tipo, categoria, valor, pago_por, autor_id, frente_id)
     values (obra_a, current_date, 'Saída', 'Outros', 10, 'Engenheiro', eng, frente_b);
@@ -507,6 +543,15 @@ begin
   exception when others then falhas := falhas || ('Engenheiro não cria frente na obra nova: ' || sqlerrm); end;
   select count(*) into n from public.membros m join public.obras o on o.id = m.obra_id where o.nome = 'Nova' and m.profile_id = eng;
   if n <> 1 then falhas := falhas || text 'Quem cria a obra não entrou nela'; end if;
+
+  -- ================= FUNÇÃO admin-usuarios (chave de serviço; migration 20) =================
+  perform set_config('role', 'postgres', true);
+  perform set_config('request.jwt.claims', '{"role":"service_role"}', true);
+  perform set_config('role', 'service_role', true);
+  begin update public.profiles set role = 'Mestre' where id = espera;
+  exception when others then falhas := falhas || ('A função admin-usuarios não libera pessoa: ' || sqlerrm); end;
+  begin update public.profiles set ativo = false where id = mestre;
+  exception when others then falhas := falhas || ('A função admin-usuarios não bloqueia: ' || sqlerrm); end;
 
   -- ================= SEM LOGIN (anon) =================
   perform set_config('role', 'postgres', true);
