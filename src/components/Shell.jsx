@@ -6,7 +6,7 @@ import { useObra } from '../lib/ObraContext.jsx'
 import { useSessao } from '../lib/SessaoContext.jsx'
 import { abrePainelAdmin } from '../lib/permissoes.js'
 import { dataCurta, iniciais } from '../lib/formato.js'
-import { Folha, Icon, MarcaM } from './index.jsx'
+import { Folha, Icon, SeloLogo } from './index.jsx'
 
 const AbasCtx = createContext(null)
 
@@ -30,7 +30,7 @@ function SeletorObra({ onTrocar }) {
   if (!obra) return <div className="obra"><div className="rot mono">{carregando ? 'Carregando…' : 'Nenhuma obra'}</div><h1>Matriz Engenharia</h1></div>
   return (
     <>
-      <div className="mark"><MarcaM tamanho={30} /></div>
+      <div className="mark"><SeloLogo tamanho={48} /></div>
       <div className="obra">
         <div className="rot mono">Obra · {obra.codigo}{obra.situacao === 'Concluída' && ' · Concluída'}</div>
         <h1>{obra.nome}</h1>
@@ -121,7 +121,7 @@ export function Shell({ profile, itensBarra, itensLado, ativo, irPara, onTrocarO
   return (
     <div className="app">
       <aside className="side">
-        <div className="brand"><MarcaM tamanho={34} rotulo="Matriz Engenharia" /><span>MATRIZ<small>ENGENHARIA</small></span></div>
+        <div className="brand"><SeloLogo tamanho={120} /></div>
         {itensLado.principal.map(botaoLado)}
         {itensLado.gestao.length > 0 && <div className="slabel mono">Gestão</div>}
         {itensLado.gestao.map(botaoLado)}

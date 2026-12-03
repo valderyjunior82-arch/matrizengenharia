@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useSessao } from '../lib/SessaoContext.jsx'
 import { contasDeExemplo } from '../lib/dados.js'
 import { CAMPOS_ENTRAR } from '../lib/formularios.js'
-import { Formulario, MarcaM } from '../components/index.jsx'
+import { Formulario, SeloLogo } from '../components/index.jsx'
 
 export default function Login() {
   const { entrar } = useSessao()
@@ -21,7 +21,7 @@ export default function Login() {
   return (
     <div className="entrada">
       <div style={{ width: '100%', maxWidth: 420 }}>
-        <div className="marca"><MarcaM tamanho={64} rotulo="Matriz Engenharia" /><span>MATRIZ<br />ENGENHARIA</span></div>
+        <SeloLogo />
         <div className="card">
           <div className="ch"><span className="mono">Entrar</span></div>
           {erro && <div className="aviso erro" role="alert" style={{ color: 'var(--red-ink)', fontWeight: 600 }}>{erro}</div>}

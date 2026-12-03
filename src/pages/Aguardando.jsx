@@ -1,7 +1,7 @@
 // Conta criada e ainda não liberada: não vê dado nenhum.
 import { useEffect } from 'react'
 import { useSessao } from '../lib/SessaoContext.jsx'
-import { Icon, MarcaM } from '../components/index.jsx'
+import { Icon, SeloLogo } from '../components/index.jsx'
 
 // De quanto em quanto tempo a tela pergunta se a conta já foi liberada.
 const INTERVALO_MS = 15000
@@ -18,7 +18,7 @@ export default function Aguardando() {
   return (
     <div className="entrada">
       <div style={{ width: '100%', maxWidth: 420 }}>
-        <div className="marca"><MarcaM tamanho={64} rotulo="Matriz Engenharia" /><span>MATRIZ<br />ENGENHARIA</span></div>
+        <SeloLogo />
         <div className="card">
           <div className="empty">
             <div className="ic"><Icon nome="relogio" tamanho={34} /></div>

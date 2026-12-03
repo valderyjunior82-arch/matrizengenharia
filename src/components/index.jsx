@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { camposVisiveis, validar, valoresIniciais } from '../lib/formularios.js'
 import { dataCompleta } from '../lib/formato.js'
+import logoMatriz from '../../design/logo-matriz-engenharia.webp'
 
 // ---------- ícones (SVG desenhado à mão; nada de emoji) ----------
 const TRACOS = {
@@ -39,21 +40,15 @@ export function Icon({ nome, tamanho = 24 }) {
 }
 
 // ---------- marca da Matriz Engenharia ----------
-// O "M" da logo, redesenhado em vetor e chapado (sem o brilho metálico do
-// original, que some em tela pequena). Pega a cor de `color` (no app, o ouro).
-// Original guardado em design/logo-matriz-engenharia.webp.
-export function MarcaM({ tamanho = 28, rotulo }) {
+// A logo original (M dourado + nome), num selo branco: é o fundo para o qual
+// ela foi desenhada. É a única marca do app (decisão do engenheiro em 03/12/2026:
+// nada de M redesenhado). O M e o nome ficam no centro da imagem; o quadrado do
+// selo corta só as sobras brancas dos lados (object-fit: cover).
+export function SeloLogo({ tamanho = 176 }) {
   return (
-    <svg width={tamanho} height={Math.round(tamanho * 0.875)} viewBox="0 0 64 56" fill="currentColor"
-      role={rotulo ? 'img' : undefined} aria-label={rotulo} aria-hidden={rotulo ? undefined : 'true'}>
-      <rect x="10" y="6" width="7" height="42" />
-      <rect x="47" y="6" width="7" height="42" />
-      <rect x="6" y="46" width="15" height="4" />
-      <rect x="43" y="46" width="15" height="4" />
-      {/* As duas diagonais em formas separadas: juntas, o cruzamento ficaria vazado. */}
-      <path d="M10 6h6.5l26 26.5-4.9 4.9L10 9.4z" />
-      <path d="M54 6h-6.5l-26 26.5 4.9 4.9L54 9.4z" />
-    </svg>
+    <div className="selo-logo" style={{ width: tamanho, borderRadius: Math.round(tamanho * 0.14) }}>
+      <img src={logoMatriz} alt="Matriz Engenharia" />
+    </div>
   )
 }
 
