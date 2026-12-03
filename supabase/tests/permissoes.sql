@@ -505,6 +505,10 @@ begin
   if not ok then falhas := falhas || text 'Engenheiro muda o próprio perfil'; end if;
   begin update public.profiles set nome = 'Espera Renomeado' where id = espera;
   exception when others then falhas := falhas || ('Engenheiro não edita o nome de outra pessoa: ' || sqlerrm); end;
+  -- migration 21: encerrar sessões é só da função admin-usuarios, nunca do navegador
+  ok := false;
+  begin perform public.encerrar_sessoes(mestre); exception when others then ok := true; end;
+  if not ok then falhas := falhas || text 'Engenheiro encerra sessões pelo navegador'; end if;
   ok := false;
   begin insert into public.lancamentos (obra_id, data, tipo, categoria, valor, pago_por, autor_id, frente_id)
     values (obra_a, current_date, 'Saída', 'Outros', 10, 'Engenheiro', eng, frente_b);
@@ -552,6 +556,8 @@ begin
   exception when others then falhas := falhas || ('A função admin-usuarios não libera pessoa: ' || sqlerrm); end;
   begin update public.profiles set ativo = false where id = mestre;
   exception when others then falhas := falhas || ('A função admin-usuarios não bloqueia: ' || sqlerrm); end;
+  begin perform public.encerrar_sessoes(mestre);
+  exception when others then falhas := falhas || ('A função admin-usuarios não encerra sessões: ' || sqlerrm); end;
 
   -- ================= SEM LOGIN (anon) =================
   perform set_config('role', 'postgres', true);

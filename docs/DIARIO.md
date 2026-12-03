@@ -126,3 +126,8 @@ Uma linha por item aprovado na página de testes: data · o que mudou · o que p
 - 01/12/2026 · Painel de admin · Bloquear tira o usuário do app aberto e impede novo login (user_banned); desbloquear devolve o acesso.
 - 01/12/2026 · Painel de admin · Redefinir senha: a antiga para de entrar, a nova entra.
 - 01/12/2026 · Painel de admin · Excluir só com o nome digitado; login, perfil e obras liberadas somem do banco.
+- 01/12/2026 · Rodada 28 · Tela de entrada no ar sem Criar conta; "Esqueci minha senha" manda pedir ao administrador.
+- 01/12/2026 · Rodada 28 · Novo usuário continua depois do F5, com acento, email em minúsculas, obra certa e "nunca entrou"; mesmo email de novo é recusado com aviso e não duplica; a lista mostra as 6 pessoas sem pendentes.
+- 01/12/2026 · Rodada 28 · Liberar e tirar uma obra muda o que o Mestre vê (depois do F5 dele); trocar o perfil muda o app dele sem F5.
+- 01/12/2026 · Rodada 28 · Excluir quem lançou no diário é recusado com aviso e "Bloquear no lugar"; bloqueado sai do app e não entra, e o registro continua no Diário com o nome dele.
+- 01/12/2026 · Rodada 28 · Sem internet, Desbloquear avisa "Nada foi salvo" e nada muda; sem o registro, o usuário de teste é excluído de vez.
