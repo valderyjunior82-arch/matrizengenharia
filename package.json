@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -16,10 +19,9 @@
     "react-dom": "latest"
   },
   "devDependencies": {
-    "@eslint/js": "^9",
+    "@eslint/js": "latest",
     "@vitejs/plugin-react": "latest",
-    "eslint": "^9",
-    "eslint-plugin-react": "latest",
+    "eslint": "latest",
     "eslint-plugin-react-hooks": "latest",
     "eslint-plugin-react-refresh": "latest",
     "globals": "latest",
