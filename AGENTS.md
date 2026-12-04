@@ -97,6 +97,12 @@ Ainda não está no ar. O padrão desta casa: a pessoa diz "sobe pro GitHub", o 
 - **Contrato do empreiteiro** (decisões do engenheiro em 25/11): o valor contratado não pode ficar abaixo do já pago (`erroValorDoContrato`); contrato com nota ligada não se apaga (a FK recusa, `errosBanco` traduz); o campo Contrato de empreiteiro só existe em **Saída**. "Pagamento do contrato" é uma regra só: `pagamentosDoContrato` em `financeiro.js`, repetida no gatilho `contrato_nao_abaixo_do_pago` (migration 19, Saída Realizada): mudou uma, mude a outra.
 - **Material: o Mestre pede, o Engenheiro aprova** (decisão do engenheiro em 23/11/2026, mais nova que os PRDs, que ainda dizem "o Mestre só marca entregue"). O Mestre cria material só como `Aguardando aprovação` (`PEDIDO` em `vocabulario.js`) e só em obra dele; vira compra quando o Engenheiro aprova (`A comprar`); recusar apaga o pedido. O banco garante (migrations 07 e 08: política `materiais_insert` e `marcar_material_entregue` recusando pedido). Pedido pendente aparece no painel Hoje seja qual for a data. Não "conserte" de volta para o PRD.
 
+## Segurança: não desfazer (vistoria de 03/12/2026, nota 10)
+
+- **Os cabeçalhos do `vercel.json` ficam** (moldura, nosniff, Referrer-Policy, Permissions-Policy). Mexeu nele: não apague o bloco `headers` e não bloqueie a câmera (o Diário usa). CSP só com teste no celular antes.
+- **Cadastro público continua fechado** e conta nova nasce `Aguardando`; nenhuma tela usa `signUp`. Tela nova que cadastre gente passa pela `admin-usuarios`.
+- **Tabela nova, função nova no banco ou Edge Function nova = vistoria de novo** ("roda a vistoria de novo"; a pasta `seguranca/`, fora do git, guarda o resumo e o histórico).
+
 ## Convenções visuais (decididas em 21/11/2026)
 
 - **Letra mono em caixa-alta (`.mono`) só em título de bloco, aba e etiqueta de status (`.chip`).** Rótulo de dado usa `.rotulo`; linha de detalhe (ambiente, responsável, data) usa `.m`, em texto normal de 14px. É leitura no sol.
