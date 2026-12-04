@@ -5,3 +5,6 @@ dist
 .vercel
 .DS_Store
 *.log
+
+# vistoria de segurança (fica só neste computador)
+seguranca/
